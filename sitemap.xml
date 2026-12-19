@@ -243,5 +243,25 @@
   <url>
     <loc>https://montegudauri.com/menu</loc>
     <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://montegudauri.com/menu"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://montegudauri.com/ka/menu"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://montegudauri.com/ru/menu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://montegudauri.com/menu"/>
+  </url>
+  <url>
+    <loc>https://montegudauri.com/ka/menu</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://montegudauri.com/menu"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://montegudauri.com/ka/menu"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://montegudauri.com/ru/menu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://montegudauri.com/menu"/>
+  </url>
+  <url>
+    <loc>https://montegudauri.com/ru/menu</loc>
+    <lastmod>2026-12-19</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://montegudauri.com/menu"/>
+    <xhtml:link rel="alternate" hreflang="ka" href="https://montegudauri.com/ka/menu"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://montegudauri.com/ru/menu"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://montegudauri.com/menu"/>
   </url>
 </urlset>

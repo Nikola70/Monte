@@ -1,258 +1,304 @@
-"""Build menu.html (the restaurant and bar menu) from the data below.
+"""Build the restaurant and bar menu pages: menu.html, ka/menu.html and ru/menu.html.
 
 To change a price or add a dish, edit MENU and run from the repo root:
     python tools/build_menu.py
-The page's header and footer are copied from restaurant.html, so they stay in
-step with the rest of the site.
+Each page's header and footer are copied from that language's restaurant.html,
+so they stay in step with the rest of the site.
 
-Each item is (English name, Georgian name or "", price in GEL).
+Each item is (English, Georgian, Russian, price in GEL).
+Each section and group name is (English, Georgian, Russian).
 """
 import html
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+LANGS = ("en", "ka", "ru")
 
 MENU = [
-    ("Food", [
-        ("Burgers & Light Meals", [
-            ("Beef Burger", "საქონლის ხორცის ბურგერი", 37),
-            ("Cheeseburger", "ჩიზბურგერი", 49),
-            ("Chicken Burger", "ჩიქენ ბურგერი", 35),
-            ("Club Sandwich", "ქლაბ სენდვიჩი", 35),
-            ("Chicken Nuggets", "ქათმის ნაგეტსი", 30),
-            ("Omelette", "ომლეტი", 10),
+    (("Food", "კერძები", "Еда"), [
+        (("Burgers & Light Meals", "ბურგერები და მსუბუქი კერძები", "Бургеры и лёгкие блюда"), [
+            ("Beef Burger", "საქონლის ხორცის ბურგერი", "Бургер с говядиной", 37),
+            ("Cheeseburger", "ჩიზბურგერი", "Чизбургер", 49),
+            ("Chicken Burger", "ჩიქენ ბურგერი", "Бургер с курицей", 35),
+            ("Club Sandwich", "ქლაბ სენდვიჩი", "Клаб-сэндвич", 35),
+            ("Chicken Nuggets", "ქათმის ნაგეტსი", "Куриные наггетсы", 30),
+            ("Omelette", "ომლეტი", "Омлет", 10),
         ]),
-        ("Khachapuri & Pizza", [
-            ("Imeretian Khachapuri", "იმერული ხაჭაპური", 35),
-            ("Megrelian Khachapuri", "მეგრული ხაჭაპური", 40),
-            ("Lobiani", "ლობიანი", 30),
-            ("Pizza Margherita", "პიცა მარგარიტა", 38),
-            ("Pizza Pepperoni", "პიცა პეპერონი", 48),
-            ("Four Cheese Pizza", "პიცა 4 ყველით", 42),
-            ("Vegetarian Pizza", "პიცა ვეგეტარიანული", 38),
+        (("Khachapuri & Pizza", "ხაჭაპური და პიცა", "Хачапури и пицца"), [
+            ("Imeretian Khachapuri", "იმერული ხაჭაპური", "Имеретинский хачапури", 35),
+            ("Megrelian Khachapuri", "მეგრული ხაჭაპური", "Мегрельский хачапури", 40),
+            ("Lobiani", "ლობიანი", "Лобиани", 30),
+            ("Pizza Margherita", "პიცა მარგარიტა", "Пицца Маргарита", 38),
+            ("Pizza Pepperoni", "პიცა პეპერონი", "Пицца Пепперони", 48),
+            ("Four Cheese Pizza", "პიცა 4 ყველით", "Пицца «Четыре сыра»", 42),
+            ("Vegetarian Pizza", "პიცა ვეგეტარიანული", "Вегетарианская пицца", 38),
         ]),
-        ("Pasta", [
-            ("Bolognese", "ბოლონეზე", 31),
-            ("Carbonara", "კარბონარა", 36),
-            ("Four Cheese Penne", "პენე 4 ყველით", 33),
+        (("Pasta", "პასტა", "Паста"), [
+            ("Bolognese", "ბოლონეზე", "Болоньезе", 31),
+            ("Carbonara", "კარბონარა", "Карбонара", 36),
+            ("Four Cheese Penne", "პენე 4 ყველით", "Пенне «Четыре сыра»", 33),
         ]),
-        ("Hot Dishes", [
-            ("Beans in a Clay Pot", "ლობიო ქოთანში", 40),
-            ("Ojakhuri with Pork", "ოჯახური ღორის ხორცით", 30),
-            ("Ojakhuri with Chicken", "ოჯახური ქათმის ხორცით", 25),
-            ("Ojakhuri with Mushrooms", "ოჯახური სოკოთი", 30),
-            ("Shkmeruli (Chicken in Garlic Cream)", "შქმერული", 45),
-            ("Chicken Tabaka", "ქათამი ტაბაკა", 42),
-            ("Stewed Veal", "ხბოს ჩაშუშული", 47),
-            ("Dumplings in a Clay Pot", "პილმენი ქოთანში", 37),
-            ("Mushrooms on a Clay Dish", "ქამა სოკო კეცზე", 24),
-            ("Mushrooms with Sulguni Cheese", "სოკო სულგუნით", 25),
-            ("Grilled Trout with Vegetables", "კალმახი გრილზე ბოსტნეულით", 45),
-            ("Salmon Steak", "ორაგულის სტეიკი", 65),
-            ("Grilled Vegetables", "ბოსტნეული გრილზე", 25),
+        (("Hot Dishes", "ცხელი კერძები", "Горячие блюда"), [
+            ("Beans in a Clay Pot", "ლობიო ქოთანში", "Лобио в горшочке", 40),
+            ("Ojakhuri with Pork", "ოჯახური ღორის ხორცით", "Оджахури со свининой", 30),
+            ("Ojakhuri with Chicken", "ოჯახური ქათმის ხორცით", "Оджахури с курицей", 25),
+            ("Ojakhuri with Mushrooms", "ოჯახური სოკოთი", "Оджахури с грибами", 30),
+            ("Shkmeruli (Chicken in Garlic Cream)", "შქმერული", "Шкмерули (курица в сливочно-чесночном соусе)", 45),
+            ("Chicken Tabaka", "ქათამი ტაბაკა", "Цыплёнок табака", 42),
+            ("Stewed Veal", "ხბოს ჩაშუშული", "Тушёная телятина", 47),
+            ("Dumplings in a Clay Pot", "პილმენი ქოთანში", "Пельмени в горшочке", 37),
+            ("Mushrooms on a Clay Dish", "ქამა სოკო კეცზე", "Шампиньоны на кеци", 24),
+            ("Mushrooms with Sulguni Cheese", "სოკო სულგუნით", "Грибы с сулугуни", 25),
+            ("Grilled Trout with Vegetables", "კალმახი გრილზე ბოსტნეულით", "Форель на гриле с овощами", 45),
+            ("Salmon Steak", "ორაგულის სტეიკი", "Стейк из лосося", 65),
+            ("Grilled Vegetables", "ბოსტნეული გრილზე", "Овощи на гриле", 25),
         ]),
-        ("Mtsvadi (Barbecue)", [
-            ("Chicken Mtsvadi", "ქათმის მწვადი", 33),
-            ("Pork Mtsvadi", "ღორის მწვადი", 38),
-            ("Veal Mtsvadi", "ხბოს მწვადი", 50),
-            ("Lamb Mtsvadi", "ცხვრის მწვადი", 55),
+        (("Mtsvadi (Barbecue)", "მწვადი", "Мцвади (шашлык)"), [
+            ("Chicken Mtsvadi", "ქათმის მწვადი", "Мцвади из курицы", 33),
+            ("Pork Mtsvadi", "ღორის მწვადი", "Мцвади из свинины", 38),
+            ("Veal Mtsvadi", "ხბოს მწვადი", "Мцвади из телятины", 50),
+            ("Lamb Mtsvadi", "ცხვრის მწვადი", "Мцвади из баранины", 55),
         ]),
-        ("Soups", [
-            ("Chikhirtma", "ჩიხირთმა", 26),
-            ("Vegetable Soup", "ბოსტნეულის წვნიანი", 25),
-            ("Pumpkin Cream Soup", "გოგრის კრემ-სუპი", 25),
-            ("Mushroom Cream Soup", "სოკოს კრემ-სუპი", 25),
-            ("Mussel Soup", "მიდიების წვნიანი", 30),
-            ("Seafood Soup", "ზღვის პროდუქტების წვნიანი", 40),
+        (("Soups", "წვნიანები", "Супы"), [
+            ("Chikhirtma", "ჩიხირთმა", "Чихиртма", 26),
+            ("Vegetable Soup", "ბოსტნეულის წვნიანი", "Овощной суп", 25),
+            ("Pumpkin Cream Soup", "გოგრის კრემ-სუპი", "Тыквенный крем-суп", 25),
+            ("Mushroom Cream Soup", "სოკოს კრემ-სუპი", "Грибной крем-суп", 25),
+            ("Mussel Soup", "მიდიების წვნიანი", "Суп из мидий", 30),
+            ("Seafood Soup", "ზღვის პროდუქტების წვნიანი", "Суп из морепродуктов", 40),
         ]),
-        ("Salads", [
-            ("Caesar Salad", "ცეზარი", 42),
-            ("Caesar Salad with Shrimp", "ცეზარი კრევეტით", 45),
-            ("Greek Salad", "ბერძნული სალათი", 26),
-            ("Cucumber and Tomato Salad", "კიტრის და პომიდვრის სალათა", 20),
-            ("Cucumber and Tomato Salad with Walnuts", "კიტრის და პომიდვრის სალათი ნიგვზით", 25),
-            ("Tomato Salad", "პომიდვრის სალათი", 25),
+        (("Salads", "სალათები", "Салаты"), [
+            ("Caesar Salad", "ცეზარი", "Цезарь", 42),
+            ("Caesar Salad with Shrimp", "ცეზარი კრევეტით", "Цезарь с креветками", 45),
+            ("Greek Salad", "ბერძნული სალათი", "Греческий салат", 26),
+            ("Cucumber and Tomato Salad", "კიტრის და პომიდვრის სალათა", "Салат из огурцов и помидоров", 20),
+            ("Cucumber and Tomato Salad with Walnuts", "კიტრის და პომიდვრის სალათი ნიგვზით", "Салат из огурцов и помидоров с орехами", 25),
+            ("Tomato Salad", "პომიდვრის სალათი", "Салат из помидоров", 25),
         ]),
-        ("Cold Dishes", [
-            ("Georgian Cheese Board", "ქართული ყველის დაფა", 42),
-            ("European Cheese Board", "ევროპული ყველის დაფა", 60),
-            ("Assorted Pickles", "მჟავის ასორტი", 23),
+        (("Cold Dishes", "ცივი კერძები", "Холодные закуски"), [
+            ("Georgian Cheese Board", "ქართული ყველის დაფა", "Ассорти грузинских сыров", 42),
+            ("European Cheese Board", "ევროპული ყველის დაფა", "Ассорти европейских сыров", 60),
+            ("Assorted Pickles", "მჟავის ასორტი", "Ассорти солений", 23),
         ]),
-        ("Bread", [
-            ("Bread", "პური", 6),
-            ("Mchadi (Cornbread)", "მჭადი", 7),
-            ("Chvishtari (Cheese Cornbread)", "ჭვიშტარი", 20),
-            ("Adjika", "აჯიკა", 8),
+        (("Bread", "პური", "Хлеб"), [
+            ("Bread", "პური", "Хлеб", 6),
+            ("Mchadi (Cornbread)", "მჭადი", "Мчади (кукурузная лепёшка)", 7),
+            ("Chvishtari (Cheese Cornbread)", "ჭვიშტარი", "Чвиштари (кукурузная лепёшка с сыром)", 20),
+            ("Adjika", "აჯიკა", "Аджика", 8),
         ]),
-        ("Sides & Sauces", [
-            ("French Fries", "კარტოფილი ფრი", 18),
-            ("Mexican Potatoes", "მექსიკური კარტოფილი", 18),
-            ("Rice with Vegetables", "ბრინჯი ბოსტნეულით", 18),
-            ("Olives", "ზეთის ხილი", 15),
-            ("Tkemali", "ტყემალი", 6),
-            ("Adjika", "აჯიკა", 6),
-            ("Ketchup", "კეტჩუპი", 6),
-            ("Mayonnaise", "მაიონეზი", 6),
-            ("Lemon", "ლიმონი", 5),
-            ("Lime", "ლაიმი", 10),
+        (("Sides & Sauces", "გარნირები და სოუსები", "Гарниры и соусы"), [
+            ("French Fries", "კარტოფილი ფრი", "Картофель фри", 18),
+            ("Mexican Potatoes", "მექსიკური კარტოფილი", "Картофель по-мексикански", 18),
+            ("Rice with Vegetables", "ბრინჯი ბოსტნეულით", "Рис с овощами", 18),
+            ("Olives", "ზეთის ხილი", "Оливки", 15),
+            ("Tkemali", "ტყემალი", "Ткемали", 6),
+            ("Adjika", "აჯიკა", "Аджика", 6),
+            ("Ketchup", "კეტჩუპი", "Кетчуп", 6),
+            ("Mayonnaise", "მაიონეზი", "Майонез", 6),
+            ("Lemon", "ლიმონი", "Лимон", 5),
+            ("Lime", "ლაიმი", "Лайм", 10),
         ]),
-        ("Desserts", [
-            ("Cake", "ნამცხვარი", 15),
-            ("Ice Cream", "ნაყინი", 16),
-            ("Fruit Platter", "ხილის ასორტი", 39),
-            ("Georgian Sweets Platter", "ქართული ნუგბარი", 40),
+        (("Desserts", "დესერტები", "Десерты"), [
+            ("Cake", "ნამცხვარი", "Пирожное", 15),
+            ("Ice Cream", "ნაყინი", "Мороженое", 16),
+            ("Fruit Platter", "ხილის ასორტი", "Фруктовое ассорти", 39),
+            ("Georgian Sweets Platter", "ქართული ნუგბარი", "Ассорти грузинских сладостей", 40),
         ]),
-        ("Snacks", [
-            ("Salted Nuts", "თხილი მარილიანი", 12),
-            ("Georgian Hazelnuts", "თხილი ქართული", 14),
-            ("Cashews", "ქეშიუ", 18),
+        (("Snacks", "სნექები", "Снеки"), [
+            ("Salted Nuts", "თხილი მარილიანი", "Солёные орехи", 12),
+            ("Georgian Hazelnuts", "თხილი ქართული", "Грузинский фундук", 14),
+            ("Cashews", "ქეშიუ", "Кешью", 18),
         ]),
     ]),
-    ("Drinks", [
-        ("Coffee", [
-            ("Espresso", "ესპრესო", 9),
-            ("Americano", "ამერიკანო", 10),
-            ("Cappuccino", "კაპუჩინო", 13),
-            ("Cappuccino with Almond Milk", "კაპუჩინო ნუშის რძით", 15),
-            ("Latte", "ლატე", 15),
-            ("Macchiato", "მაკიატო", 15),
-            ("Iced Coffee", "ცივი ყავა", 18),
-            ("Turkish Coffee", "თურქული ყავა", 8),
-            ("Hot Chocolate", "ცხელი შოკოლადი", 19),
-            ("Milk", "რძე", 6),
+    (("Drinks", "სასმელები", "Напитки"), [
+        (("Coffee", "ყავა", "Кофе"), [
+            ("Espresso", "ესპრესო", "Эспрессо", 9),
+            ("Americano", "ამერიკანო", "Американо", 10),
+            ("Cappuccino", "კაპუჩინო", "Капучино", 13),
+            ("Cappuccino with Almond Milk", "კაპუჩინო ნუშის რძით", "Капучино на миндальном молоке", 15),
+            ("Latte", "ლატე", "Латте", 15),
+            ("Macchiato", "მაკიატო", "Макиато", 15),
+            ("Iced Coffee", "ცივი ყავა", "Холодный кофе", 18),
+            ("Turkish Coffee", "თურქული ყავა", "Кофе по-турецки", 8),
+            ("Hot Chocolate", "ცხელი შოკოლადი", "Горячий шоколад", 19),
+            ("Milk", "რძე", "Молоко", 6),
         ]),
-        ("Tea", [
-            ("Black Tea (tea bag)", "შავი ჩაი (პაკეტი)", 11),
-            ("Green Tea (tea bag)", "მწვანე ჩაი (პაკეტი)", 11),
-            ("Wild Berry Fruit Tea (tea bag)", "ხილის ჩაი, ტყის კენკრა (პაკეტი)", 11),
-            ("Black Tea (loose leaf)", "შავი ჩაი (დასაყენებელი)", 15),
-            ("Green Tea (loose leaf)", "მწვანე ჩაი (დასაყენებელი)", 14),
-            ("Peach Fruit Tea (loose leaf)", "ხილის ჩაი (დასაყენებელი)", 15),
-            ("Mint Tea (loose leaf)", "პიტნის ჩაი (დასაყენებელი)", 15),
+        (("Tea", "ჩაი", "Чай"), [
+            ("Black Tea (tea bag)", "შავი ჩაი (პაკეტი)", "Чёрный чай (пакетик)", 11),
+            ("Green Tea (tea bag)", "მწვანე ჩაი (პაკეტი)", "Зелёный чай (пакетик)", 11),
+            ("Wild Berry Fruit Tea (tea bag)", "ხილის ჩაი, ტყის კენკრა (პაკეტი)", "Фруктовый чай «Лесные ягоды» (пакетик)", 11),
+            ("Black Tea (loose leaf)", "შავი ჩაი (დასაყენებელი)", "Чёрный чай (заварной)", 15),
+            ("Green Tea (loose leaf)", "მწვანე ჩაი (დასაყენებელი)", "Зелёный чай (заварной)", 14),
+            ("Peach Fruit Tea (loose leaf)", "ხილის ჩაი, ატამი (დასაყენებელი)", "Фруктовый чай с персиком (заварной)", 15),
+            ("Mint Tea (loose leaf)", "პიტნის ჩაი (დასაყენებელი)", "Мятный чай (заварной)", 15),
         ]),
-        ("Soft Drinks", [
-            ("Still Water", "წყალი", 6),
-            ("Sparkling Mineral Water", "მინერალური წყალი გაზიანი", 6),
-            ("Coca-Cola 0.33 L", "კოკა-კოლა", 7),
-            ("Fanta", "ფანტა", 6),
-            ("Sprite", "სპრაიტი", 6),
-            ("Schweppes", "", 7),
-            ("Lemonade", "ლიმონათი", 8),
-            ("Lemon Fresh", "", 9),
-            ("Energy Drink", "", 13),
+        (("Soft Drinks", "გამაგრილებელი სასმელები", "Безалкогольные напитки"), [
+            ("Still Water", "წყალი", "Вода без газа", 6),
+            ("Sparkling Mineral Water", "მინერალური წყალი გაზიანი", "Минеральная вода с газом", 6),
+            ("Coca-Cola 0.33 L", "კოკა-კოლა 0.33 ლ", "Кока-кола 0,33 л", 7),
+            ("Fanta", "ფანტა", "Фанта", 6),
+            ("Sprite", "სპრაიტი", "Спрайт", 6),
+            ("Schweppes", "შვეპსი", "Швепс", 7),
+            ("Lemonade", "ლიმონათი", "Лимонад", 8),
+            ("Lemon Fresh", "ლიმონის ფრეში", "Лимонный фреш", 9),
+            ("Energy Drink", "ენერგეტიკული სასმელი", "Энергетический напиток", 13),
         ]),
-        ("Homemade Lemonades", [
-            ("Grapefruit Lemonade (glass)", "", 15),
-            ("Mojito Lemonade (glass)", "", 15),
-            ("Citrus Lemonade (1 L)", "", 35),
+        (("Homemade Lemonades", "სახლის ლიმონათები", "Домашние лимонады"), [
+            ("Grapefruit Lemonade (glass)", "გრეიპფრუტის ლიმონათი (ჭიქა)", "Грейпфрутовый лимонад (бокал)", 15),
+            ("Mojito Lemonade (glass)", "მოხიტოს ლიმონათი (ჭიქა)", "Лимонад «Мохито» (бокал)", 15),
+            ("Citrus Lemonade (1 L)", "ციტრუსის ლიმონათი (1 ლ)", "Цитрусовый лимонад (1 л)", 35),
         ]),
-        ("Wine", [
-            ("Mulled Wine", "გლინტვეინი", 30),
-            ("House White Wine, Rkatsiteli (glass)", "სახლის ღვინო თეთრი რქაწითელი (ჭიქა)", 15),
-            ("House Red Wine, Saperavi (glass)", "სახლის ღვინო წითელი საფერავი (ჭიქა)", 17),
-            ("House White Wine, Rkatsiteli", "სახლის ღვინო თეთრი რქაწითელი", 50),
-            ("House Red Wine, Saperavi", "სახლის ღვინო წითელი საფერავი", 70),
-            ("Rtvelisi Ojaleshi Red, Semi-Sweet (bottle)", "რთველისი ოჯალეში წითელი ნახევრად ტკბილი", 95),
-            ("Rtvelisi Ojaleshi Rosé (bottle)", "რთველისი ოჯალეში როზე", 99),
-            ("Gonghadze Tvishi (bottle)", "ღონღაძის ტვიში", 95),
+        (("Wine", "ღვინო", "Вино"), [
+            ("Mulled Wine", "გლინტვეინი", "Глинтвейн", 30),
+            ("House White Wine, Rkatsiteli (glass)", "სახლის თეთრი ღვინო, რქაწითელი (ჭიქა)", "Домашнее белое вино Ркацители (бокал)", 15),
+            ("House Red Wine, Saperavi (glass)", "სახლის წითელი ღვინო, საფერავი (ჭიქა)", "Домашнее красное вино Саперави (бокал)", 17),
+            ("House White Wine, Rkatsiteli", "სახლის თეთრი ღვინო, რქაწითელი", "Домашнее белое вино Ркацители", 50),
+            ("House Red Wine, Saperavi", "სახლის წითელი ღვინო, საფერავი", "Домашнее красное вино Саперави", 70),
+            ("Rtvelisi Ojaleshi Red, Semi-Sweet (bottle)", "რთველისი ოჯალეში წითელი, ნახევრად ტკბილი (ბოთლი)", "Rtvelisi Оджалеши красное полусладкое (бутылка)", 95),
+            ("Rtvelisi Ojaleshi Rosé (bottle)", "რთველისი ოჯალეში როზე (ბოთლი)", "Rtvelisi Оджалеши розе (бутылка)", 99),
+            ("Gonghadze Tvishi (bottle)", "ღონღაძის ტვიში (ბოთლი)", "Гонгадзе Твиши (бутылка)", 95),
         ]),
-        ("Sparkling Wine", [
-            ("Georgian Sparkling Wine (bottle)", "შუშხუნა ღვინო", 75),
-            ("Prosecco (bottle)", "პროსეკო", 100),
+        (("Sparkling Wine", "შუშხუნა ღვინო", "Игристое вино"), [
+            ("Georgian Sparkling Wine (bottle)", "ქართული შუშხუნა ღვინო (ბოთლი)", "Грузинское игристое вино (бутылка)", 75),
+            ("Prosecco (bottle)", "პროსეკო (ბოთლი)", "Просекко (бутылка)", 100),
         ]),
-        ("Beer", [
-            ("Natakhtari", "ნატახტარი", 15),
-            ("Heineken", "ჰეინეკენი", 15),
-            ("Corona", "კორონა", 18),
-            ("Black Lion", "შავი ლომი", 19),
+        (("Beer", "ლუდი", "Пиво"), [
+            ("Natakhtari", "ნატახტარი", "Натахтари", 15),
+            ("Heineken", "ჰაინეკენი", "Heineken", 15),
+            ("Corona", "კორონა", "Corona", 18),
+            ("Black Lion", "შავი ლომი", "Black Lion", 19),
         ]),
-        ("Cocktails", [
-            ("Aperol Spritz", "", 35),
-            ("Mojito", "", 30),
-            ("Margarita", "", 30),
-            ("Daiquiri", "", 29),
-            ("Cosmopolitan", "", 30),
-            ("Cuba Libre", "", 30),
-            ("Gin & Tonic", "", 30),
-            ("Tequila Sunrise", "", 27),
-            ("Whiskey Sour", "ვისკი საუერი", 34),
-            ("Amaretto Sour", "", 30),
-            ("Mai Tai", "", 35),
-            ("Basil Smash", "", 35),
-            ("Missionary's Downfall", "", 35),
-            ("Negroni", "", 40),
-            ("French 75", "", 40),
-            ("Long Island Iced Tea", "", 40),
-            ("Long Island Energy", "", 47),
-            ("Vodka Red Bull", "", 27),
+        (("Cocktails", "კოქტეილები", "Коктейли"), [
+            ("Aperol Spritz", "აპეროლ შპრიცი", "Апероль Шприц", 35),
+            ("Mojito", "მოხიტო", "Мохито", 30),
+            ("Margarita", "მარგარიტა", "Маргарита", 30),
+            ("Daiquiri", "დაიქირი", "Дайкири", 29),
+            ("Cosmopolitan", "კოსმოპოლიტენი", "Космополитен", 30),
+            ("Cuba Libre", "კუბა ლიბრე", "Куба Либре", 30),
+            ("Gin & Tonic", "ჯინ-ტონიკი", "Джин-тоник", 30),
+            ("Tequila Sunrise", "ტეკილა სანრაიზი", "Текила Санрайз", 27),
+            ("Whiskey Sour", "ვისკი საუერი", "Виски Сауэр", 34),
+            ("Amaretto Sour", "ამარეტო საუერი", "Амаретто Сауэр", 30),
+            ("Mai Tai", "მაი თაი", "Май Тай", 35),
+            ("Basil Smash", "ბეზილ სმეში", "Бэзил Смэш", 35),
+            ("Missionary's Downfall", "მისიონერის დაცემა", "Падение миссионера", 35),
+            ("Negroni", "ნეგრონი", "Негрони", 40),
+            ("French 75", "ფრენჩ 75", "Френч 75", 40),
+            ("Long Island Iced Tea", "ლონგ აილენდი", "Лонг-Айленд", 40),
+            ("Long Island Energy", "ლონგ აილენდ ენერჯი", "Лонг-Айленд Энерджи", 47),
+            ("Vodka Red Bull", "არაყი რედ ბულით", "Водка с Red Bull", 27),
         ]),
-        ("Vodka & Chacha", [
-            ("Chacha", "ჭაჭა", 11),
-            ("Mildiani Chacha", "მილდიანის ჭაჭა", 15),
-            ("Mildiani Chacha (bottle)", "", 150),
-            ("Absolut Blue", "აბსოლუტ ბლუ", 15),
-            ("Absolut Blue (1 L bottle)", "", 250),
-            ("Koskenkorva", "კოსკენკორვა", 16),
-            ("Grey Goose", "", 23),
-            ("Beluga", "ბელუგა", 35),
+        (("Vodka & Chacha", "არაყი და ჭაჭა", "Водка и чача"), [
+            ("Chacha", "ჭაჭა", "Чача", 11),
+            ("Mildiani Chacha", "მილდიანის ჭაჭა", "Чача Mildiani", 15),
+            ("Mildiani Chacha (bottle)", "მილდიანის ჭაჭა (ბოთლი)", "Чача Mildiani (бутылка)", 150),
+            ("Absolut Blue", "Absolut Blue", "Absolut Blue", 15),
+            ("Absolut Blue (1 L bottle)", "Absolut Blue (1 ლ ბოთლი)", "Absolut Blue (бутылка 1 л)", 250),
+            ("Koskenkorva", "Koskenkorva", "Koskenkorva", 16),
+            ("Grey Goose", "Grey Goose", "Grey Goose", 23),
+            ("Beluga", "Beluga", "Beluga", 35),
         ]),
-        ("Whisky", [
-            ("Jim Beam", "", 20),
-            ("Tullamore Dew", "", 20),
-            ("Fireball", "", 20),
-            ("Jameson", "ჯეიმსონი", 25),
-            ("Ballantine's", "ბალანტაინსი", 26),
-            ("Monkey Shoulder", "", 29),
-            ("Jack Daniel's", "ჯეკ დენიელსი", 30),
-            ("Johnnie Walker Red Label", "", 30),
-            ("Chivas Regal 12 Year", "", 30),
-            ("Johnnie Walker Black Label", "", 35),
-            ("Glenmorangie", "", 35),
-            ("Chivas Regal 18 Year", "", 65),
-            ("Jameson (0.7 L bottle)", "", 200),
-            ("Jameson (1 L bottle)", "", 250),
-            ("Tullamore Dew (1 L bottle)", "", 250),
-            ("Jim Beam (1 L bottle)", "", 270),
-            ("Johnnie Walker Red Label (1 L bottle)", "", 300),
-            ("Chivas Regal 12 Year (1 L bottle)", "", 350),
+        (("Whisky", "ვისკი", "Виски"), [
+            ("Jim Beam", "Jim Beam", "Jim Beam", 20),
+            ("Tullamore Dew", "Tullamore Dew", "Tullamore Dew", 20),
+            ("Fireball", "Fireball", "Fireball", 20),
+            ("Jameson", "Jameson", "Jameson", 25),
+            ("Ballantine's", "Ballantine's", "Ballantine's", 26),
+            ("Monkey Shoulder", "Monkey Shoulder", "Monkey Shoulder", 29),
+            ("Jack Daniel's", "Jack Daniel's", "Jack Daniel's", 30),
+            ("Johnnie Walker Red Label", "Johnnie Walker Red Label", "Johnnie Walker Red Label", 30),
+            ("Chivas Regal 12 Year", "Chivas Regal 12 წლიანი", "Chivas Regal 12 лет", 30),
+            ("Johnnie Walker Black Label", "Johnnie Walker Black Label", "Johnnie Walker Black Label", 35),
+            ("Glenmorangie", "Glenmorangie", "Glenmorangie", 35),
+            ("Chivas Regal 18 Year", "Chivas Regal 18 წლიანი", "Chivas Regal 18 лет", 65),
+            ("Jameson (0.7 L bottle)", "Jameson (0.7 ლ ბოთლი)", "Jameson (бутылка 0,7 л)", 200),
+            ("Jameson (1 L bottle)", "Jameson (1 ლ ბოთლი)", "Jameson (бутылка 1 л)", 250),
+            ("Tullamore Dew (1 L bottle)", "Tullamore Dew (1 ლ ბოთლი)", "Tullamore Dew (бутылка 1 л)", 250),
+            ("Jim Beam (1 L bottle)", "Jim Beam (1 ლ ბოთლი)", "Jim Beam (бутылка 1 л)", 270),
+            ("Johnnie Walker Red Label (1 L bottle)", "Johnnie Walker Red Label (1 ლ ბოთლი)", "Johnnie Walker Red Label (бутылка 1 л)", 300),
+            ("Chivas Regal 12 Year (1 L bottle)", "Chivas Regal 12 წლიანი (1 ლ ბოთლი)", "Chivas Regal 12 лет (бутылка 1 л)", 350),
         ]),
-        ("Cognac & Brandy", [
-            ("Sarajishvili", "სარაჯიშვილი", 20),
-            ("Sarajishvili VSOP", "", 30),
-            ("Hennessy VS", "", 45),
-            ("Rémy Martin VSOP", "", 49.60),
-            ("Hennessy VSOP", "", 50),
+        (("Cognac & Brandy", "კონიაკი", "Коньяк и бренди"), [
+            ("Sarajishvili", "სარაჯიშვილი", "Сараджишвили", 20),
+            ("Sarajishvili VSOP", "სარაჯიშვილი VSOP", "Сараджишвили VSOP", 30),
+            ("Hennessy VS", "Hennessy VS", "Hennessy VS", 45),
+            ("Rémy Martin VSOP", "Rémy Martin VSOP", "Rémy Martin VSOP", 49.60),
+            ("Hennessy VSOP", "Hennessy VSOP", "Hennessy VSOP", 50),
         ]),
-        ("Gin, Rum & Tequila", [
-            ("Gordon's Gin", "", 11.80),
-            ("Bombay Sapphire Gin", "", 18),
-            ("Beefeater Gin", "", 25),
-            ("Bacardi Carta Blanca", "", 17),
-            ("Captain Morgan Dark", "", 17),
-            ("Captain Morgan Spiced Gold", "", 17),
-            ("Olmeca Blanco", "", 20),
-            ("Olmeca Gold", "", 20),
-            ("Jose Cuervo", "", 24),
-            ("Olmeca Gold (1 L bottle)", "", 270),
+        (("Gin, Rum & Tequila", "ჯინი, რომი და ტეკილა", "Джин, ром и текила"), [
+            ("Gordon's Gin", "ჯინი Gordon's", "Джин Gordon's", 11.80),
+            ("Bombay Sapphire Gin", "ჯინი Bombay Sapphire", "Джин Bombay Sapphire", 18),
+            ("Beefeater Gin", "ჯინი Beefeater", "Джин Beefeater", 25),
+            ("Bacardi Carta Blanca", "Bacardi Carta Blanca", "Bacardi Carta Blanca", 17),
+            ("Captain Morgan Dark", "Captain Morgan Dark", "Captain Morgan Dark", 17),
+            ("Captain Morgan Spiced Gold", "Captain Morgan Spiced Gold", "Captain Morgan Spiced Gold", 17),
+            ("Olmeca Blanco", "Olmeca Blanco", "Olmeca Blanco", 20),
+            ("Olmeca Gold", "Olmeca Gold", "Olmeca Gold", 20),
+            ("Jose Cuervo", "Jose Cuervo", "Jose Cuervo", 24),
+            ("Olmeca Gold (1 L bottle)", "Olmeca Gold (1 ლ ბოთლი)", "Olmeca Gold (бутылка 1 л)", 270),
         ]),
-        ("Liqueurs & Aperitifs", [
-            ("Malibu", "", 17),
-            ("Cointreau", "", 17),
-            ("Kahlúa", "", 18),
-            ("Disaronno", "", 18),
-            ("Baileys", "", 18),
-            ("Aperol", "", 18),
-            ("Campari", "", 18),
-            ("Martini Rosso", "მარტინი როსო", 22),
-            ("Martini Bianco", "მარტინი ბიანკო", 22),
-            ("Martini Extra Dry", "მარტინი ექსტრა დრაი", 22),
-            ("Jägermeister", "", 22),
-            ("Martini Rosso (1 L bottle)", "", 160),
-            ("Jägermeister (1 L bottle)", "", 320),
+        (("Liqueurs & Aperitifs", "ლიქიორები და აპერიტივები", "Ликёры и аперитивы"), [
+            ("Malibu", "Malibu", "Malibu", 17),
+            ("Cointreau", "Cointreau", "Cointreau", 17),
+            ("Kahlúa", "Kahlúa", "Kahlúa", 18),
+            ("Disaronno", "Disaronno", "Disaronno", 18),
+            ("Baileys", "Baileys", "Baileys", 18),
+            ("Aperol", "Aperol", "Aperol", 18),
+            ("Campari", "Campari", "Campari", 18),
+            ("Martini Rosso", "მარტინი როსო", "Мартини Россо", 22),
+            ("Martini Bianco", "მარტინი ბიანკო", "Мартини Бьянко", 22),
+            ("Martini Extra Dry", "მარტინი ექსტრა დრაი", "Мартини Экстра Драй", 22),
+            ("Jägermeister", "Jägermeister", "Jägermeister", 22),
+            ("Martini Rosso (1 L bottle)", "მარტინი როსო (1 ლ ბოთლი)", "Мартини Россо (бутылка 1 л)", 160),
+            ("Jägermeister (1 L bottle)", "Jägermeister (1 ლ ბოთლი)", "Jägermeister (бутылка 1 л)", 320),
         ]),
     ]),
 ]
+
+TEXT = {
+    "en": {
+        "template": "restaurant.html",
+        "out": "menu.html",
+        "path": "/menu",
+        "title": "Restaurant and Bar Menu | Hotel Monte Gudauri",
+        "description": ("The restaurant and bar menu at Hotel Monte in Gudauri: Georgian and European dishes, "
+                        "khachapuri, mtsvadi, wines, cocktails and spirits, with prices in GEL."),
+        "h1": "Menu",
+        "intro": "Georgian and European cooking from our restaurant, and drinks from the lounge bar.",
+        "note": "All prices are in Georgian lari (₾) and include VAT and service charge.",
+        "back": "About our restaurant and bar",
+        "nav_label": "Menu sections",
+    },
+    "ka": {
+        "template": "ka/restaurant.html",
+        "out": "ka/menu.html",
+        "path": "/ka/menu",
+        "title": "რესტორნისა და ბარის მენიუ | სასტუმრო მონტე გუდაური",
+        "description": ("სასტუმრო მონტეს რესტორნისა და ბარის მენიუ გუდაურში: ქართული და ევროპული კერძები, "
+                        "ხაჭაპური, მწვადი, ღვინო, კოქტეილები და სასმელები, ფასები ლარში."),
+        "h1": "მენიუ",
+        "intro": "ქართული და ევროპული კერძები ჩვენი რესტორნიდან და სასმელები ლაუნჯ-ბარიდან.",
+        "note": "ყველა ფასი მითითებულია ლარში (₾) და მოიცავს დღგ-ს და მომსახურების საფასურს.",
+        "back": "ჩვენი რესტორნისა და ბარის შესახებ",
+        "nav_label": "მენიუს განყოფილებები",
+    },
+    "ru": {
+        "template": "ru/restaurant.html",
+        "out": "ru/menu.html",
+        "path": "/ru/menu",
+        "title": "Меню ресторана и бара | Отель Monte Гудаури",
+        "description": ("Меню ресторана и бара отеля Monte в Гудаури: грузинская и европейская кухня, "
+                        "хачапури, мцвади, вина, коктейли и крепкие напитки, цены в лари."),
+        "h1": "Меню",
+        "intro": "Грузинская и европейская кухня нашего ресторана и напитки лаунж-бара.",
+        "note": "Все цены указаны в грузинских лари (₾) и включают НДС и плату за обслуживание.",
+        "back": "О нашем ресторане и баре",
+        "nav_label": "Разделы меню",
+    },
+}
+
+SITE = "https://montegudauri.com"
 
 
 def slug(text):
@@ -267,27 +313,31 @@ def esc(text):
     return html.escape(text, quote=True)
 
 
-def build_body():
-    out = []
-    out.append('<nav class="menu_nav" aria-label="Menu sections">')
+def restaurant_path(lang):
+    return TEXT[lang]["path"].replace("/menu", "/restaurant")
+
+
+def build_body(lang):
+    i = LANGS.index(lang)
+    out = [f'<nav class="menu_nav" aria-label="{esc(TEXT[lang]["nav_label"])}">']
     for group, _ in MENU:
-        out.append(f'    <a href="#{slug(group)}">{esc(group)}</a>')
+        out.append(f'    <a href="#{slug(group[0])}">{esc(group[i])}</a>')
     out.append('</nav>')
 
     for group, sections in MENU:
-        out.append(f'<section class="menu_group" id="{slug(group)}" aria-labelledby="{slug(group)}-title">')
-        out.append(f'    <h2 class="menu_group_title" id="{slug(group)}-title">{esc(group)}</h2>')
+        gid = slug(group[0])
+        out.append(f'<section class="menu_group" id="{gid}" aria-labelledby="{gid}-title">')
+        out.append(f'    <h2 class="menu_group_title" id="{gid}-title">{esc(group[i])}</h2>')
         out.append('    <div class="menu_sections">')
         for name, items in sections:
-            out.append(f'    <section class="menu_section" id="{slug(name)}">')
-            out.append(f'        <h3>{esc(name)}</h3>')
+            out.append(f'    <section class="menu_section" id="{slug(name[0])}">')
+            out.append(f'        <h3>{esc(name[i])}</h3>')
             out.append('        <ul class="menu_items">')
-            for en, ka, gel in items:
-                ka_html = f'<span class="menu_item_ka" lang="ka">{esc(ka)}</span>' if ka else ''
+            for item in items:
                 out.append(
                     '            <li class="menu_item">'
-                    f'<span class="menu_item_name">{esc(en)}{ka_html}</span>'
-                    f'<span class="menu_item_price">{price(gel)} ₾</span></li>'
+                    f'<span class="menu_item_name">{esc(item[i])}</span>'
+                    f'<span class="menu_item_price">{price(item[3])} ₾</span></li>'
                 )
             out.append('        </ul>')
             out.append('    </section>')
@@ -296,33 +346,26 @@ def build_body():
     return "\n".join("            " + line for line in out)
 
 
-def main():
-    template = (ROOT / "restaurant.html").read_text(encoding="utf-8")
+def build_page(lang):
+    t = TEXT[lang]
+    url = SITE + t["path"]
+    template = (ROOT / t["template"]).read_text(encoding="utf-8")
     head, rest = template.split("<main>", 1)
     _, footer = rest.split("</main>", 1)
 
-    description = ("The restaurant and bar menu at Hotel Monte in Gudauri: Georgian and European dishes, "
-                   "khachapuri, mtsvadi, wines, cocktails and spirits, with prices in GEL.")
-    title = "Restaurant and Bar Menu | Hotel Monte Gudauri"
-    url = "https://montegudauri.com/menu"
-
-    head = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{description}">', head)
-    head = re.sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{description}">', head)
-    head = re.sub(r"<title>[^<]*</title>", f"<title>{title}</title>", head)
-    head = re.sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{title}">', head)
-    head = head.replace('href="https://montegudauri.com/restaurant"', f'href="{url}"')
-    head = head.replace('content="https://montegudauri.com/restaurant"', f'content="{url}"')
-    # The menu exists in English only, so it has no hreflang alternates.
-    head = re.sub(r'\s*<link rel="alternate" hreflang="[^"]*" href="[^"]*">', "", head)
-    head = re.sub(r'\s*<meta property="og:locale:alternate" content="[^"]*">', "", head)
+    head = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{t["description"]}">', head)
+    head = re.sub(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{t["description"]}">', head)
+    head = re.sub(r"<title>[^<]*</title>", f"<title>{t['title']}</title>", head)
+    head = re.sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{t["title"]}">', head)
+    head = re.sub(r'<link rel="canonical" href="[^"]*">', f'<link rel="canonical" href="{url}">', head)
+    head = re.sub(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{url}">', head)
+    # Point the hreflang alternates and the language menu at the menu pages.
+    for code in LANGS:
+        head = head.replace(f'href="{SITE}{restaurant_path(code)}"', f'href="{SITE}{TEXT[code]["path"]}"')
+        head = head.replace(f'<a href="{restaurant_path(code)}" class="language-option"',
+                            f'<a href="{TEXT[code]["path"]}" class="language-option"')
     head = re.sub(r'\s*<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper[^"]*">', "", head)
-    # Georgian names on the page need a Georgian font.
-    head = head.replace("family=Montserrat:ital,wght@0,400..700;1,600&display=swap",
-                        "family=Montserrat:ital,wght@0,400..700;1,600&family=Noto+Sans+Georgian:wght@400&display=swap")
-    head = head.replace('<a href="/restaurant" class="language-option" lang="en" hreflang="en" aria-current="true">',
-                        '<a href="/menu" class="language-option" lang="en" hreflang="en" aria-current="true">')
-
-    # The menu page has no "Make A Reservation" button in the header.
+    # The menu pages have no reservation button in the header.
     head = re.sub(r'\s*<a class="make_reservation" href="[^"]*">[^<]*</a>', "", head)
 
     footer = re.sub(r'\s*<script src="https://cdn.jsdelivr.net/npm/swiper.*?</script>\s*<script>.*?</script>', "", footer, flags=re.S)
@@ -330,18 +373,22 @@ def main():
     main_html = f"""<main>
         <article class="menu_page">
             <section class="initial_card menu_intro">
-                <h1>Menu</h1>
-                <p>Georgian and European cooking from our restaurant, and drinks from the lounge bar.</p>
-                <p class="menu_note">All prices are in Georgian lari (₾) and include VAT and service charge. <a href="./restaurant">About our restaurant and bar</a></p>
+                <h1>{esc(t["h1"])}</h1>
+                <p>{esc(t["intro"])}</p>
+                <p class="menu_note">{esc(t["note"])} <a href="{restaurant_path(lang)}">{esc(t["back"])}</a></p>
             </section>
-{build_body()}
+{build_body(lang)}
         </article>
     </main>"""
 
-    page = head + main_html + footer
-    (ROOT / "menu.html").write_text(page, encoding="utf-8")
+    (ROOT / t["out"]).write_text(head + main_html + footer, encoding="utf-8")
+
+
+def main():
+    for lang in LANGS:
+        build_page(lang)
     count = sum(len(items) for _, sections in MENU for _, items in sections)
-    print(f"Wrote menu.html with {count} items")
+    print(f"Wrote {', '.join(TEXT[l]['out'] for l in LANGS)} with {count} items each")
 
 
 if __name__ == "__main__":

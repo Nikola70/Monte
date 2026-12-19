@@ -2142,12 +2142,6 @@ a.logo_link {
     font-variant-numeric: tabular-nums;
 }
 
-.menu_item_ka {
-    display: block;
-    font-size: 0.82rem;
-    color: #7a858f;
-    margin-top: 0.1rem;
-}
 
 @media screen and (min-width: 800px) {
     .menu_sections {
