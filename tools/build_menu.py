@@ -322,6 +322,9 @@ def main():
     head = head.replace('<a href="/restaurant" class="language-option" lang="en" hreflang="en" aria-current="true">',
                         '<a href="/menu" class="language-option" lang="en" hreflang="en" aria-current="true">')
 
+    # The menu page has no "Make A Reservation" button in the header.
+    head = re.sub(r'\s*<a class="make_reservation" href="[^"]*">[^<]*</a>', "", head)
+
     footer = re.sub(r'\s*<script src="https://cdn.jsdelivr.net/npm/swiper.*?</script>\s*<script>.*?</script>', "", footer, flags=re.S)
 
     main_html = f"""<main>
