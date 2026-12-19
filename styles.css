@@ -2198,7 +2198,7 @@ a.logo_link {
 }
 
 .menu_item_head .menu_item_prices {
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -2207,4 +2207,18 @@ a.logo_link {
 
 .menu_price_none {
     color: #b8c0c7;
+}
+
+.menu_item:has(.menu_item_prices) .menu_item_name {
+    max-width: none;
+}
+
+@media screen and (max-width: 799px) {
+    .menu_item_prices {
+        gap: 0.7rem;
+    }
+
+    .menu_item_prices > span {
+        min-width: 3.9rem;
+    }
 }
