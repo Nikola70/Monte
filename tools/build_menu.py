@@ -267,7 +267,6 @@ TEXT = {
         "h1": "Menu",
         "intro": "Georgian and European cooking from our restaurant, and drinks from the lounge bar.",
         "note": "All prices are in Georgian lari (₾) and include VAT and service charge.",
-        "back": "About our restaurant and bar",
         "nav_label": "Menu sections",
     },
     "ka": {
@@ -280,7 +279,6 @@ TEXT = {
         "h1": "მენიუ",
         "intro": "ქართული და ევროპული კერძები ჩვენი რესტორნიდან და სასმელები ლაუნჯ-ბარიდან.",
         "note": "ყველა ფასი მითითებულია ლარში (₾) და მოიცავს დღგ-ს და მომსახურების საფასურს.",
-        "back": "ჩვენი რესტორნისა და ბარის შესახებ",
         "nav_label": "მენიუს განყოფილებები",
     },
     "ru": {
@@ -293,7 +291,6 @@ TEXT = {
         "h1": "Меню",
         "intro": "Грузинская и европейская кухня нашего ресторана и напитки лаунж-бара.",
         "note": "Все цены указаны в грузинских лари (₾) и включают НДС и плату за обслуживание.",
-        "back": "О нашем ресторане и баре",
         "nav_label": "Разделы меню",
     },
 }
@@ -375,7 +372,7 @@ def build_page(lang):
             <section class="initial_card menu_intro">
                 <h1>{esc(t["h1"])}</h1>
                 <p>{esc(t["intro"])}</p>
-                <p class="menu_note">{esc(t["note"])} <a href="{restaurant_path(lang)}">{esc(t["back"])}</a></p>
+                <p class="menu_note">{esc(t["note"])}</p>
             </section>
 {build_body(lang)}
         </article>
