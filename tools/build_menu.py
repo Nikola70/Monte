@@ -6,6 +6,7 @@ Each page's header and footer are copied from that language's restaurant.html,
 so they stay in step with the rest of the site.
 
 Each item is (English, Georgian, Russian, price in GEL).
+A wine item's price is (per glass, per bottle); use None where there is no such price.
 Each section and group name is (English, Georgian, Russian).
 """
 import html
@@ -85,7 +86,6 @@ MENU = [
             ("Bread", "პური", "Хлеб", 6),
             ("Mchadi (Cornbread)", "მჭადი", "Мчади (кукурузная лепёшка)", 7),
             ("Chvishtari (Cheese Cornbread)", "ჭვიშტარი", "Чвиштари (кукурузная лепёшка с сыром)", 20),
-            ("Adjika", "აჯიკა", "Аджика", 8),
         ]),
         (("Sides & Sauces", "გარნირები და სოუსები", "Гарниры и соусы"), [
             ("French Fries", "კარტოფილი ფრი", "Картофель фри", 18),
@@ -150,18 +150,16 @@ MENU = [
             ("Citrus Lemonade (1 L)", "ციტრუსის ლიმონათი (1 ლ)", "Цитрусовый лимонад (1 л)", 35),
         ]),
         (("Wine", "ღვინო", "Вино"), [
-            ("Mulled Wine", "გლინტვეინი", "Глинтвейн", 30),
-            ("House White Wine, Rkatsiteli (glass)", "სახლის თეთრი ღვინო, რქაწითელი (ჭიქა)", "Домашнее белое вино Ркацители (бокал)", 15),
-            ("House Red Wine, Saperavi (glass)", "სახლის წითელი ღვინო, საფერავი (ჭიქა)", "Домашнее красное вино Саперави (бокал)", 17),
-            ("House White Wine, Rkatsiteli", "სახლის თეთრი ღვინო, რქაწითელი", "Домашнее белое вино Ркацители", 50),
-            ("House Red Wine, Saperavi", "სახლის წითელი ღვინო, საფერავი", "Домашнее красное вино Саперави", 70),
-            ("Rtvelisi Ojaleshi Red, Semi-Sweet (bottle)", "რთველისი ოჯალეში წითელი, ნახევრად ტკბილი (ბოთლი)", "Rtvelisi Оджалеши красное полусладкое (бутылка)", 95),
-            ("Rtvelisi Ojaleshi Rosé (bottle)", "რთველისი ოჯალეში როზე (ბოთლი)", "Rtvelisi Оджалеши розе (бутылка)", 99),
-            ("Gonghadze Tvishi (bottle)", "ღონღაძის ტვიში (ბოთლი)", "Гонгадзе Твиши (бутылка)", 95),
+            ("Mulled Wine", "გლინტვეინი", "Глинтвейн", (30, None)),
+            ("House White Wine, Rkatsiteli", "სახლის თეთრი ღვინო, რქაწითელი", "Домашнее белое вино Ркацители", (15, 50)),
+            ("House Red Wine, Saperavi", "სახლის წითელი ღვინო, საფერავი", "Домашнее красное вино Саперави", (17, 70)),
+            ("Rtvelisi Ojaleshi Red, Semi-Sweet", "რთველისი ოჯალეში წითელი, ნახევრად ტკბილი", "Rtvelisi Оджалеши красное полусладкое", (None, 95)),
+            ("Rtvelisi Ojaleshi Rosé", "რთველისი ოჯალეში როზე", "Rtvelisi Оджалеши розе", (None, 99)),
+            ("Gonghadze Tvishi", "ღონღაძის ტვიში", "Гонгадзе Твиши", (None, 95)),
         ]),
         (("Sparkling Wine", "შუშხუნა ღვინო", "Игристое вино"), [
-            ("Georgian Sparkling Wine (bottle)", "ქართული შუშხუნა ღვინო (ბოთლი)", "Грузинское игристое вино (бутылка)", 75),
-            ("Prosecco (bottle)", "პროსეკო (ბოთლი)", "Просекко (бутылка)", 100),
+            ("Georgian Sparkling Wine", "ქართული შუშხუნა ღვინო", "Грузинское игристое вино", (None, 75)),
+            ("Prosecco", "პროსეკო", "Просекко", (None, 100)),
         ]),
         (("Beer", "ლუდი", "Пиво"), [
             ("Natakhtari", "ნატახტარი", "Натахтари", 15),
@@ -192,9 +190,7 @@ MENU = [
         (("Vodka & Chacha", "არაყი და ჭაჭა", "Водка и чача"), [
             ("Chacha", "ჭაჭა", "Чача", 11),
             ("Mildiani Chacha", "მილდიანის ჭაჭა", "Чача Mildiani", 15),
-            ("Mildiani Chacha (bottle)", "მილდიანის ჭაჭა (ბოთლი)", "Чача Mildiani (бутылка)", 150),
             ("Absolut Blue", "Absolut Blue", "Absolut Blue", 15),
-            ("Absolut Blue (1 L bottle)", "Absolut Blue (1 ლ ბოთლი)", "Absolut Blue (бутылка 1 л)", 250),
             ("Koskenkorva", "Koskenkorva", "Koskenkorva", 16),
             ("Grey Goose", "Grey Goose", "Grey Goose", 23),
             ("Beluga", "Beluga", "Beluga", 35),
@@ -212,12 +208,6 @@ MENU = [
             ("Johnnie Walker Black Label", "Johnnie Walker Black Label", "Johnnie Walker Black Label", 35),
             ("Glenmorangie", "Glenmorangie", "Glenmorangie", 35),
             ("Chivas Regal 18 Year", "Chivas Regal 18 წლიანი", "Chivas Regal 18 лет", 65),
-            ("Jameson (0.7 L bottle)", "Jameson (0.7 ლ ბოთლი)", "Jameson (бутылка 0,7 л)", 200),
-            ("Jameson (1 L bottle)", "Jameson (1 ლ ბოთლი)", "Jameson (бутылка 1 л)", 250),
-            ("Tullamore Dew (1 L bottle)", "Tullamore Dew (1 ლ ბოთლი)", "Tullamore Dew (бутылка 1 л)", 250),
-            ("Jim Beam (1 L bottle)", "Jim Beam (1 ლ ბოთლი)", "Jim Beam (бутылка 1 л)", 270),
-            ("Johnnie Walker Red Label (1 L bottle)", "Johnnie Walker Red Label (1 ლ ბოთლი)", "Johnnie Walker Red Label (бутылка 1 л)", 300),
-            ("Chivas Regal 12 Year (1 L bottle)", "Chivas Regal 12 წლიანი (1 ლ ბოთლი)", "Chivas Regal 12 лет (бутылка 1 л)", 350),
         ]),
         (("Cognac & Brandy", "კონიაკი", "Коньяк и бренди"), [
             ("Sarajishvili", "სარაჯიშვილი", "Сараджишвили", 20),
@@ -236,7 +226,6 @@ MENU = [
             ("Olmeca Blanco", "Olmeca Blanco", "Olmeca Blanco", 20),
             ("Olmeca Gold", "Olmeca Gold", "Olmeca Gold", 20),
             ("Jose Cuervo", "Jose Cuervo", "Jose Cuervo", 24),
-            ("Olmeca Gold (1 L bottle)", "Olmeca Gold (1 ლ ბოთლი)", "Olmeca Gold (бутылка 1 л)", 270),
         ]),
         (("Liqueurs & Aperitifs", "ლიქიორები და აპერიტივები", "Ликёры и аперитивы"), [
             ("Malibu", "Malibu", "Malibu", 17),
@@ -250,8 +239,6 @@ MENU = [
             ("Martini Bianco", "მარტინი ბიანკო", "Мартини Бьянко", 22),
             ("Martini Extra Dry", "მარტინი ექსტრა დრაი", "Мартини Экстра Драй", 22),
             ("Jägermeister", "Jägermeister", "Jägermeister", 22),
-            ("Martini Rosso (1 L bottle)", "მარტინი როსო (1 ლ ბოთლი)", "Мартини Россо (бутылка 1 л)", 160),
-            ("Jägermeister (1 L bottle)", "Jägermeister (1 ლ ბოთლი)", "Jägermeister (бутылка 1 л)", 320),
         ]),
     ]),
 ]
@@ -268,6 +255,8 @@ TEXT = {
         "intro": "Georgian and European cooking from our restaurant, and drinks from the lounge bar.",
         "note": "All prices are in Georgian lari (₾) and include VAT and service charge.",
         "nav_label": "Menu sections",
+        "glass": "Glass",
+        "bottle": "Bottle",
     },
     "ka": {
         "template": "ka/restaurant.html",
@@ -280,6 +269,8 @@ TEXT = {
         "intro": "ქართული და ევროპული კერძები ჩვენი რესტორნიდან და სასმელები ლაუნჯ-ბარიდან.",
         "note": "ყველა ფასი მითითებულია ლარში (₾) და მოიცავს დღგ-ს და მომსახურების საფასურს.",
         "nav_label": "მენიუს განყოფილებები",
+        "glass": "ჭიქა",
+        "bottle": "ბოთლი",
     },
     "ru": {
         "template": "ru/restaurant.html",
@@ -292,6 +283,8 @@ TEXT = {
         "intro": "Грузинская и европейская кухня нашего ресторана и напитки лаунж-бара.",
         "note": "Все цены указаны в грузинских лари (₾) и включают НДС и плату за обслуживание.",
         "nav_label": "Разделы меню",
+        "glass": "Бокал",
+        "bottle": "Бутылка",
     },
 }
 
@@ -329,12 +322,28 @@ def build_body(lang):
         for name, items in sections:
             out.append(f'    <section class="menu_section" id="{slug(name[0])}">')
             out.append(f'        <h3>{esc(name[i])}</h3>')
+            two = all(isinstance(item[3], tuple) for item in items)
             out.append('        <ul class="menu_items">')
+            if two:
+                out.append(
+                    '            <li class="menu_item menu_item_head" aria-hidden="true"><span class="menu_item_name"></span>'
+                    f'<span class="menu_item_prices"><span>{esc(TEXT[lang]["glass"])}</span>'
+                    f'<span>{esc(TEXT[lang]["bottle"])}</span></span></li>'
+                )
             for item in items:
+                if two:
+                    cells = []
+                    for value, label in zip(item[3], (TEXT[lang]["glass"], TEXT[lang]["bottle"])):
+                        if value is None:
+                            cells.append('<span class="menu_price_none" aria-hidden="true">–</span>')
+                        else:
+                            cells.append(f'<span><span class="sr-only">{esc(label)}: </span>{price(value)} ₾</span>')
+                    price_html = f'<span class="menu_item_prices">{"".join(cells)}</span>'
+                else:
+                    price_html = f'<span class="menu_item_price">{price(item[3])} ₾</span>'
                 out.append(
                     '            <li class="menu_item">'
-                    f'<span class="menu_item_name">{esc(item[i])}</span>'
-                    f'<span class="menu_item_price">{price(item[3])} ₾</span></li>'
+                    f'<span class="menu_item_name">{esc(item[i])}</span>{price_html}</li>'
                 )
             out.append('        </ul>')
             out.append('    </section>')

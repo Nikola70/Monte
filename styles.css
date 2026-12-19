@@ -2173,3 +2173,38 @@ a.logo_link {
         padding-bottom: 0.5rem;
     }
 }
+
+/* Wine: per glass and per bottle prices in two columns */
+.menu_item_prices {
+    order: 2;
+    display: flex;
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--PRIMARY-COLOR);
+    font-variant-numeric: tabular-nums;
+}
+
+.menu_item_prices > span {
+    min-width: 5.4rem;
+    text-align: right;
+}
+
+.menu_item_head {
+    padding: 0 0 0.1rem;
+}
+
+.menu_item_head::after {
+    border-bottom: 0;
+}
+
+.menu_item_head .menu_item_prices {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #7a858f;
+}
+
+.menu_price_none {
+    color: #b8c0c7;
+}
