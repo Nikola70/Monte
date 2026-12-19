@@ -270,12 +270,8 @@ def esc(text):
 def build_body():
     out = []
     out.append('<nav class="menu_nav" aria-label="Menu sections">')
-    for group, sections in MENU:
-        out.append(f'    <div class="menu_nav_group"><a class="menu_nav_group_link" href="#{slug(group)}">{esc(group)}</a>')
-        out.append('    <ul>')
-        for name, _ in sections:
-            out.append(f'        <li><a href="#{slug(name)}">{esc(name)}</a></li>')
-        out.append('    </ul></div>')
+    for group, _ in MENU:
+        out.append(f'    <a href="#{slug(group)}">{esc(group)}</a>')
     out.append('</nav>')
 
     for group, sections in MENU:
@@ -333,7 +329,7 @@ def main():
             <section class="initial_card menu_intro">
                 <h1>Menu</h1>
                 <p>Georgian and European cooking from our restaurant, and drinks from the lounge bar.</p>
-                <p class="menu_note">All prices are in Georgian lari (₾). <a href="./restaurant">About our restaurant and bar</a></p>
+                <p class="menu_note">All prices are in Georgian lari (₾) and include VAT and service charge. <a href="./restaurant">About our restaurant and bar</a></p>
             </section>
 {build_body()}
         </article>

@@ -2048,52 +2048,31 @@ a.logo_link {
 }
 
 .menu_nav {
-    margin: 2rem 0 1rem;
+    margin: 2rem 0 0.5rem;
     display: flex;
-    flex-direction: column;
-    gap: 0.9rem;
-}
-
-.menu_nav_group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.menu_nav ul {
-    display: contents;
-    list-style: none;
+    justify-content: center;
+    gap: 1rem;
 }
 
 .menu_nav a {
-    display: inline-block;
-    padding: 0.3rem 0.85rem;
-    border: 1px solid #d3d9de;
+    flex: 0 1 12rem;
+    padding: 0.6rem 1.5rem;
+    border: 4px solid var(--BORDER-COLOR);
     border-radius: 999px;
     color: var(--FONT-COLOR);
+    text-align: center;
     text-decoration: none;
-    font-size: 0.9rem;
-    background: #fff;
-    transition: border-color 0.2s, background-color 0.2s;
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: background-color 0.2s, color 0.2s;
 }
 
 .menu_nav a:hover,
 .menu_nav a:focus-visible {
-    border-color: var(--SECONDARY-COLOR);
-    background: #fbf5ee;
-}
-
-.menu_nav a.menu_nav_group_link {
     background: var(--PRIMARY-COLOR);
-    border-color: var(--PRIMARY-COLOR);
     color: #fff;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    font-size: 0.85rem;
-    min-width: 5.5rem;
-    text-align: center;
 }
 
 .menu_group,
@@ -2195,30 +2174,8 @@ a.logo_link {
     color: #fff;
 }
 
-/* Menu page on phones: section links in one swipeable row per group, so the item list starts near the top */
+/* Menu page on phones: less space above the lists */
 @media screen and (max-width: 799px) {
-    .menu_nav {
-        margin: 1.2rem -1rem 0;
-        gap: 0.5rem;
-    }
-
-    .menu_nav_group {
-        flex-wrap: nowrap;
-        overflow-x: auto;
-        padding: 0.2rem 1rem;
-        scrollbar-width: none;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .menu_nav_group::-webkit-scrollbar {
-        display: none;
-    }
-
-    .menu_nav a {
-        white-space: nowrap;
-        flex-shrink: 0;
-    }
-
     .menu_group_title {
         margin-top: 1.5rem;
     }
