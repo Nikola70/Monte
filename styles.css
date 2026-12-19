@@ -2194,3 +2194,36 @@ a.logo_link {
     background: var(--PRIMARY-COLOR);
     color: #fff;
 }
+
+/* Menu page on phones: section links in one swipeable row per group, so the item list starts near the top */
+@media screen and (max-width: 799px) {
+    .menu_nav {
+        margin: 1.2rem -1rem 0;
+        gap: 0.5rem;
+    }
+
+    .menu_nav_group {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding: 0.2rem 1rem;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .menu_nav_group::-webkit-scrollbar {
+        display: none;
+    }
+
+    .menu_nav a {
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .menu_group_title {
+        margin-top: 1.5rem;
+    }
+
+    .menu_page .initial_card.menu_intro h1 {
+        padding-bottom: 0.5rem;
+    }
+}
