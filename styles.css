@@ -2021,3 +2021,176 @@ a.logo_link {
 .act_trip .act_trip_map {
     margin: 0 1.2rem 1rem;
 }
+
+/* MENU PAGE (menu.html, built by tools/build_menu.py) */
+
+.menu_page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.menu_page .initial_card.menu_intro p {
+    text-align: center;
+    font-size: 1.1rem;
+}
+
+.menu_note {
+    margin-top: 0.6rem;
+    font-size: 0.95rem !important;
+    color: #5f6b76;
+}
+
+.menu_note a {
+    color: var(--PRIMARY-COLOR);
+    font-weight: 600;
+    margin-left: 0.4rem;
+}
+
+.menu_nav {
+    margin: 2rem 0 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.menu_nav_group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.menu_nav ul {
+    display: contents;
+    list-style: none;
+}
+
+.menu_nav a {
+    display: inline-block;
+    padding: 0.3rem 0.85rem;
+    border: 1px solid #d3d9de;
+    border-radius: 999px;
+    color: var(--FONT-COLOR);
+    text-decoration: none;
+    font-size: 0.9rem;
+    background: #fff;
+    transition: border-color 0.2s, background-color 0.2s;
+}
+
+.menu_nav a:hover,
+.menu_nav a:focus-visible {
+    border-color: var(--SECONDARY-COLOR);
+    background: #fbf5ee;
+}
+
+.menu_nav a.menu_nav_group_link {
+    background: var(--PRIMARY-COLOR);
+    border-color: var(--PRIMARY-COLOR);
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    min-width: 5.5rem;
+    text-align: center;
+}
+
+.menu_group,
+.menu_section {
+    scroll-margin-top: 1rem;
+}
+
+.menu_group_title {
+    margin-top: 3rem;
+    padding: 1rem 0;
+    text-align: center;
+    font-size: 1.8rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border-top: 10px double var(--BORDER-COLOR);
+}
+
+.menu_sections {
+    column-gap: 3.5rem;
+}
+
+.menu_section {
+    break-inside: avoid;
+    padding: 1.4rem 0 0.6rem;
+}
+
+.menu_section h3 {
+    font-size: 1.05rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--PRIMARY-COLOR);
+    padding-bottom: 0.45rem;
+    margin-bottom: 0.4rem;
+    border-bottom: 2px solid var(--SECONDARY-COLOR);
+}
+
+.menu_items {
+    list-style: none;
+}
+
+.menu_item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.45rem 0;
+}
+
+.menu_item_name {
+    order: 0;
+    max-width: 78%;
+    line-height: 1.35;
+}
+
+.menu_item::after {
+    content: "";
+    order: 1;
+    flex: 1;
+    min-width: 1rem;
+    border-bottom: 1px dotted #b8c0c7;
+}
+
+.menu_item_price {
+    order: 2;
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--PRIMARY-COLOR);
+    font-variant-numeric: tabular-nums;
+}
+
+.menu_item_ka {
+    display: block;
+    font-size: 0.82rem;
+    color: #7a858f;
+    margin-top: 0.1rem;
+}
+
+@media screen and (min-width: 800px) {
+    .menu_sections {
+        columns: 2;
+    }
+}
+
+/* Link to the menu from the Dining page */
+.menu_link_button:any-link {
+    display: inline-block;
+    margin-top: 1.5rem;
+    padding: 0.5rem 1.6rem;
+    border: 4px solid var(--BORDER-COLOR);
+    border-radius: 999px;
+    color: var(--FONT-COLOR);
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-decoration: none;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.menu_link_button:hover {
+    background: var(--PRIMARY-COLOR);
+    color: #fff;
+}
