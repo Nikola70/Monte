@@ -2222,3 +2222,10 @@ a.logo_link {
         min-width: 3.9rem;
     }
 }
+
+.menu_item_note {
+    display: block;
+    font-size: 0.85rem;
+    color: #6b7680;
+    margin-top: 0.1rem;
+}
