@@ -131,20 +131,17 @@ MENU = [
              ("Black, green, peach, mint", "შავი, მწვანე, ატამი, პიტნა", "Чёрный, зелёный, персик, мята")),
         ]),
         (("Soft Drinks", "გამაგრილებელი სასმელები", "Безалкогольные напитки"), [
-            ("Still Water", "წყალი", "Вода без газа", 6),
+            ("Still Water 0.5 L", "წყალი 0.5 ლ", "Вода без газа 0,5 л", 5),
             ("Sparkling Mineral Water", "მინერალური წყალი გაზიანი", "Минеральная вода с газом", 6),
             ("Coca-Cola 0.33 L", "კოკა-კოლა 0.33 ლ", "Кока-кола 0,33 л", 7),
-            ("Fanta", "ფანტა", "Фанта", 6),
-            ("Sprite", "სპრაიტი", "Спрайт", 6),
+            ("Fanta 0.33 L", "ფანტა 0.33 ლ", "Фанта 0,33 л", 7),
+            ("Sprite 0.33 L", "სპრაიტი 0.33 ლ", "Спрайт 0,33 л", 7),
             ("Schweppes", "შვეპსი", "Швепс", 7),
-            ("Lemonade", "ლიმონათი", "Лимонад", 8),
-            ("Lemon Fresh", "ლიმონის ფრეში", "Лимонный фреш", 9),
+            ("Lemonade 0.5 L", "ლიმონათი 0.5 ლ", "Лимонад 0,5 л", 8),
             ("Energy Drink", "ენერგეტიკული სასმელი", "Энергетический напиток", 13),
         ]),
         (("Homemade Lemonades", "სახლის ლიმონათები", "Домашние лимонады"), [
-            ("Grapefruit Lemonade (glass)", "გრეიპფრუტის ლიმონათი (ჭიქა)", "Грейпфрутовый лимонад (бокал)", 15),
-            ("Mojito Lemonade (glass)", "მოხიტოს ლიმონათი (ჭიქა)", "Лимонад «Мохито» (бокал)", 15),
-            ("Citrus Lemonade (1 L)", "ციტრუსის ლიმონათი (1 ლ)", "Цитрусовый лимонад (1 л)", 35),
+            ("Homemade Lemonade", "სახლის ლიმონათი", "Домашний лимонад", (15, 35)),
         ]),
         (("Wine", "ღვინო", "Вино"), [
             ("Mulled Wine", "გლინტვეინი", "Глинтвейн", (30, None)),
@@ -304,6 +301,11 @@ TEXT = {
 
 SITE = "https://montegudauri.com"
 
+# Column headings for sections with two prices; other two-price sections use glass and bottle.
+COLUMNS = {
+    "Homemade Lemonades": (("Glass", "ჭიქა", "Бокал"), ("1 L", "1 ლ", "1 л")),
+}
+
 
 def slug(text):
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
@@ -339,15 +341,18 @@ def build_body(lang):
             two = all(isinstance(item[3], tuple) for item in items)
             out.append('        <ul class="menu_items">')
             if two:
+                default = ((TEXT["en"]["glass"], TEXT["ka"]["glass"], TEXT["ru"]["glass"]),
+                           (TEXT["en"]["bottle"], TEXT["ka"]["bottle"], TEXT["ru"]["bottle"]))
+                col1, col2 = (c[i] for c in COLUMNS.get(name[0], default))
                 out.append(
                     '            <li class="menu_item menu_item_head" aria-hidden="true"><span class="menu_item_name"></span>'
-                    f'<span class="menu_item_prices"><span>{esc(TEXT[lang]["glass"])}</span>'
-                    f'<span>{esc(TEXT[lang]["bottle"])}</span></span></li>'
+                    f'<span class="menu_item_prices"><span>{esc(col1)}</span>'
+                    f'<span>{esc(col2)}</span></span></li>'
                 )
             for item in items:
                 if two:
                     cells = []
-                    for value, label in zip(item[3], (TEXT[lang]["glass"], TEXT[lang]["bottle"])):
+                    for value, label in zip(item[3], (col1, col2)):
                         if value is None:
                             cells.append('<span class="menu_price_none" aria-hidden="true">–</span>')
                         else:
